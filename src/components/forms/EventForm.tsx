@@ -84,7 +84,6 @@ export function EventForm({ sched, event }: EventFormProps) {
       isActive: true,
     },
   });
-  //console.log("dirty", form.formState.dirtyFields);
 
   const selectedDate = form.watch("eventDate");
   const selectedStartTime = form.watch("startTime");

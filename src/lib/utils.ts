@@ -4,6 +4,7 @@ import { twMerge } from "tailwind-merge";
 import { scheduleFormSchema } from "@/schema/schedule";
 import { z } from "zod";
 import { DAYS_OF_WEEK_IN_ORDER } from "@/data/constants";
+import { eventFormSchema } from "@/schema/events";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -43,6 +44,19 @@ export const formatRangeSched = ({
   };
 };
 
+type EventForm = z.infer<typeof eventFormSchema>;
+
+export const formatRangeEvent = <T extends Partial<EventForm>>({
+  startTime,
+  endTime,
+  ...rest
+}: T) => {
+  return {
+    ...rest,
+    eventRange: `[${startTime},${endTime}]`,
+  };
+};
+
 export function getDayOfWeek(
   dateStr: string,
 ): (typeof DAYS_OF_WEEK_IN_ORDER)[number] {
@@ -59,4 +73,14 @@ export function formatTo12(time24: string) {
     minute: "2-digit",
     hour12: true,
   });
+}
+
+export function getDirtyValues<T>(
+  dirtyFields: Partial<Record<keyof T, any>>,
+  allValues: T,
+): Partial<T> {
+  return Object.keys(dirtyFields).reduce((acc, key) => {
+    acc[key as keyof T] = allValues[key as keyof T];
+    return acc;
+  }, {} as Partial<T>);
 }

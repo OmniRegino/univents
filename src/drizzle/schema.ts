@@ -45,11 +45,65 @@ export const user_avail = pgTable("user_availability", {
   availRange: timerange("avail_range").notNull(),
 });
 
-//one to many: user -> user_availability
+export const events = pgTable("events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: text("title").notNull(),
+  description: text("description"),
+  eventRange: timerange("event_range").notNull(),
+  eventDate: date("event_date").notNull(),
+  createdBy: text("created_by").notNull(),
+  creatorId: uuid("creator_id").notNull(),
+  googleCalLink: text("google_cal_link").notNull(),
+  googleCalId: text("google_cal_id").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt,
+  updatedAt,
+});
+
+export const events_users = pgTable(
+  "events_users",
+  {
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.eventId, table.userId] }),
+  }),
+);
+
+//Relations
 export const userRelations = relations(users, ({ many }) => ({
+  events: many(events_users),
   available: many(user_avail),
 }));
 
+export const eventsRelations = relations(events, ({ many }) => ({
+  users: many(events_users),
+}));
+
+export const user_availRelations = relations(user_avail, ({ one }) => ({
+  users: one(users, {
+    fields: [user_avail.userId],
+    references: [users.id],
+  }),
+}));
+
+export const events_usersRelations = relations(events_users, ({ one }) => ({
+  event: one(events, {
+    fields: [events_users.eventId],
+    references: [events.id],
+  }),
+  user: one(users, {
+    fields: [events_users.userId],
+    references: [users.id],
+  }),
+}));
+
+//auth
 export const accounts = pgTable(
   "account",
   {

@@ -3,6 +3,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { scheduleFormSchema } from "@/schema/schedule";
 import { z } from "zod";
+import { DAYS_OF_WEEK_IN_ORDER } from "@/data/constants";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -41,3 +42,21 @@ export const formatRangeSched = ({
     availRange: `[${startTime},${endTime}]`,
   };
 };
+
+export function getDayOfWeek(
+  dateStr: string,
+): (typeof DAYS_OF_WEEK_IN_ORDER)[number] {
+  const date = new Date(dateStr);
+  return DAYS_OF_WEEK_IN_ORDER[date.getDay()];
+}
+
+export function formatTo12(time24: string) {
+  const [h, m] = time24.split(":").map(Number);
+  const date = new Date(0, 0, 0, h, m);
+
+  return date.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}

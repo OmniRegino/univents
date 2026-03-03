@@ -14,6 +14,12 @@ import {
 } from "drizzle-orm/pg-core";
 import type { AdapterAccount } from "@auth/core/adapters";
 
+const timerange = customType<{ data: string; driverData: string }>({
+  dataType() {
+    return "timerange";
+  },
+});
+
 export const scheduleDayOfWeekEnum = pgEnum("day", DAYS_OF_WEEK_IN_ORDER);
 const createdAt = timestamp("created_at").notNull().defaultNow();
 const updatedAt = timestamp("updated_at")
@@ -30,7 +36,19 @@ export const users = pgTable("user", {
   image: text("image"),
 });
 
+export const user_avail = pgTable("user_availability", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  dayOfWeek: scheduleDayOfWeekEnum("day_of_week").notNull(),
+  availRange: timerange("avail_range").notNull(),
+});
+
 //one to many: user -> user_availability
+export const userRelations = relations(users, ({ many }) => ({
+  available: many(user_avail),
+}));
 
 export const accounts = pgTable(
   "account",

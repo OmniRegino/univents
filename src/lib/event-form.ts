@@ -10,9 +10,10 @@ type SchedPops = {
 }[];
 
 export function getStartTimes(sched: SchedPops, selectedDate: string) {
-  const seletedDay = getDayOfWeek(selectedDate);
-  const validTimes = sched.filter((s) => s.dayOfWeek === seletedDay);
+  const selectedDay = getDayOfWeek(selectedDate);
+  const validTimes = sched.filter((s) => s.dayOfWeek === selectedDay);
   const timeRange = validTimes.flatMap((t) => t.availRange);
+
   timeRange.sort((a, b) => {
     const { startTime: aStart } = splitRange(a);
     const { startTime: bStart } = splitRange(b);
@@ -22,7 +23,6 @@ export function getStartTimes(sched: SchedPops, selectedDate: string) {
     return 0;
   });
   let startTimesArr: Date[] = [];
-
   timeRange.forEach((t) => {
     const { startTime, endTime } = splitRange(t);
 

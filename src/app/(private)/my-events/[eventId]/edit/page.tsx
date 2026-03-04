@@ -20,30 +20,37 @@ export default async function EditEventPage({
   }
   return (
     <Suspense>
-      <EditEvent userId={session.user.id} eventId={eventId} />
+      <EditEvent user_id={session.user.id} eventId={eventId} />
     </Suspense>
   );
 }
 async function EditEvent({
-  userId,
+  user_id,
   eventId,
 }: {
-  userId: string;
+  user_id: string;
   eventId: string;
 }) {
   const [event, sched] = await Promise.all([
     db.query.events.findFirst({
       where: ({ id, creatorId }, { and, eq }) =>
-        and(eq(creatorId, userId), eq(id, eventId)),
+        and(eq(creatorId, user_id), eq(id, eventId)),
+      with: {
+        users: {
+          columns: {
+            eventId: true,
+          },
+          limit: 1,
+        },
+      },
     }),
 
     db.query.user_avail.findMany({
-      where: ({ userId }, { eq }) => eq(userId, userId),
+      where: ({ userId }, { eq }) => eq(userId, user_id),
     }),
   ]);
 
   if (event == null) return notFound();
-
   return (
     <Card className="max-w-md mx-auto">
       <CardHeader>

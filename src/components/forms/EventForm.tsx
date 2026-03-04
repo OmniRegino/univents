@@ -62,6 +62,9 @@ type EventFormProps = {
     eventDate: string;
     description?: string;
     isActive: boolean;
+    users: {
+      eventId: string;
+    }[];
   };
 };
 
@@ -195,6 +198,7 @@ export function EventForm({ sched, event }: EventFormProps) {
               <FormLabel>Date</FormLabel>
               <FormControl>
                 <Input
+                  disabled={(event?.users?.length ?? 0) > 0}
                   type="date"
                   value={field.value ?? ""}
                   onChange={(e) => field.onChange(e.target.value)}
@@ -211,7 +215,10 @@ export function EventForm({ sched, event }: EventFormProps) {
             <FormItem>
               <FormLabel>Start Time</FormLabel>
               <Select
-                disabled={!event?.eventRange && !selectedDate}
+                disabled={
+                  (!event?.eventRange && !selectedDate) ||
+                  (event?.users?.length ?? 0) > 0
+                }
                 onValueChange={field.onChange}
                 defaultValue={field.value}
               >
@@ -250,7 +257,10 @@ export function EventForm({ sched, event }: EventFormProps) {
             <FormItem>
               <FormLabel>End Time</FormLabel>
               <Select
-                disabled={!event?.eventRange && !selectedStartTime}
+                disabled={
+                  (!event?.eventRange && !selectedStartTime) ||
+                  (event?.users?.length ?? 0) > 0
+                }
                 onValueChange={field.onChange}
                 defaultValue={field.value}
               >

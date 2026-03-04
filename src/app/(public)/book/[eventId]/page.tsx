@@ -33,6 +33,7 @@ export default async function BookEventsPage({
             columns: {
               id: true,
               name: true,
+              email: true,
             },
           },
         },
@@ -41,7 +42,7 @@ export default async function BookEventsPage({
   });
 
   if (!event) return <div>Event not found</div>;
-
+  const usersEmail = event.users.map((user) => ({ email: user.user.email }));
   const { startTime, endTime } = splitRange(event.eventRange);
 
   const start = formatTo12(formatTime(startTime));
@@ -86,7 +87,12 @@ export default async function BookEventsPage({
 
       {/* ================= FOOTER ================= */}
       <div className="mt-[1.25em] flex items-center justify-between border-t pt-[0.75em] text-[clamp(0.7rem,1.7cqw,0.85rem)]">
-        <ReserveButton eventId={event.id} calLink={event.googleCalLink} />
+        <ReserveButton
+          eventId={event.id}
+          googleCalId={event.googleCalId}
+          creatorId={event.creatorId}
+          usersEmail={usersEmail}
+        />
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline">Open Popover</Button>

@@ -9,7 +9,26 @@ export async function bookEvent(
   email: string,
   usersEmail: Object[],
 ) {
-  return 1;
+  const accessToken = await getValidGoogleAccessToken(creatorId);
+  if (accessToken === null || accessToken === undefined) {
+    throw new Error("Missing access token");
+  }
+
+  // OAuth client
+  const oAuthClient = new google.auth.OAuth2();
+  oAuthClient.setCredentials({
+    access_token: accessToken,
+  });
+
+  await google.calendar("v3").events.patch({
+    calendarId: "primary", // or a shared calendar ID
+    eventId: googleCalId,
+    auth: oAuthClient,
+    requestBody: {
+      attendees: [...usersEmail, { email: email }],
+    },
+    sendUpdates: "all",
+  });
 }
 
 type DetailsProps = {

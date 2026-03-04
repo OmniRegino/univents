@@ -6,24 +6,23 @@ import Link from "next/link";
 
 type ReserveButonProps = {
   eventId: string;
-  calLink: string;
+  googleCalId: string;
+  creatorId: string;
+  usersEmail: Object[];
 };
 
-export default function ReserveButton({ eventId, calLink }: ReserveButonProps) {
+export default function ReserveButton({
+  eventId,
+  googleCalId,
+  creatorId,
+  usersEmail,
+}: ReserveButonProps) {
   const handleClick = () => {
-    const promise = reserveEvent(eventId);
+    const promise = reserveEvent(eventId, googleCalId, creatorId, usersEmail);
 
     toast.promise(promise, {
       loading: "Booking event...",
-      success: () => (
-        <span className="flex items-center gap-3">
-          Event reserved successfully 🎉
-          <Link href={calLink} className="text-blue-600 underline">
-            View
-          </Link>
-        </span>
-      ),
-
+      success: "Event reserved successfully!",
       error: (err) => err.message || "Something went wrong",
     });
   };

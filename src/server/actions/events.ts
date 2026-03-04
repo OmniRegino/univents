@@ -39,9 +39,9 @@ export async function createEvent(
 
   if (exists.rowCount !== 0) return { error: "Event overlap!" };
 
-  let resObj;
+  let eventId;
   try {
-    resObj = await createCalendarEvent(
+    eventId = await createCalendarEvent(
       session.user.id,
       session.user.email!,
       parsed.data,
@@ -49,14 +49,14 @@ export async function createEvent(
 
     await db.insert(events).values({
       ...partialData,
-      googleCalLink: resObj.htmlLink!,
-      googleCalId: resObj.id!,
+      googleCalId: eventId!,
       createdBy: session.user.name!,
       creatorId: session.user.id!,
     });
   } catch (err) {
-    if (resObj!) {
-      await deleteCalendarEvent(session.user.id, resObj.id!);
+    console.error(err);
+    if (eventId!) {
+      await deleteCalendarEvent(session.user.id, eventId!);
       return { error: "Database Error" };
     }
     return { error: "Failed creating event!" };
@@ -123,6 +123,7 @@ export async function updateEvent(
 
 export async function deleteEvent(
   eventId: string,
+  googleCalId: string,
 ): Promise<{ error: string } | undefined> {
   const session = await auth();
 
@@ -135,7 +136,7 @@ export async function deleteEvent(
       sql` DELETE FROM events WHERE id = ${eventId} RETURNING * `,
     );
     uniqueDeleted = rows[0];
-    await deleteCalendarEvent(session.user.id, eventId);
+    await deleteCalendarEvent(session.user.id, googleCalId);
   } catch (err) {
     if (uniqueDeleted) {
       const keys = Object.keys(uniqueDeleted);
@@ -155,6 +156,4 @@ export async function deleteEvent(
 
     return { error: "Failed: Event now inActive!" };
   }
-
-  const res = redirect("/my-events");
 }

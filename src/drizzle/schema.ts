@@ -53,7 +53,6 @@ export const events = pgTable("events", {
   eventDate: date("event_date").notNull(),
   createdBy: text("created_by").notNull(),
   creatorId: uuid("creator_id").notNull(),
-  googleCalLink: text("google_cal_link").notNull(),
   googleCalId: text("google_cal_id").notNull(),
   isActive: boolean("is_active").notNull().default(true),
   createdAt,

@@ -2,37 +2,14 @@ import "use-server";
 import { google } from "googleapis";
 
 import { getValidGoogleAccessToken } from "./getGoogleToken";
-import { splitRange } from "@/lib/utils";
 
-//Deprecated HAHA
-export async function bookEvent(userId: string, userEmail: string, event: any) {
-  const accessToken = await getValidGoogleAccessToken(userId);
-  if (accessToken === null || accessToken === undefined) {
-    throw new Error("Missing access token");
-  }
-
-  // OAuth client
-  const oAuthClient = new google.auth.OAuth2();
-  oAuthClient.setCredentials({
-    access_token: accessToken,
-  });
-
-  const { startTime, endTime } = splitRange(event.eventRange);
-  await google.calendar("v3").events.import({
-    calendarId: "primary",
-    auth: oAuthClient,
-    requestBody: {
-      summary: event.title,
-      description: event.description ?? "",
-      start: {
-        dateTime: `${event.eventDate}T${startTime}+08:00`,
-      },
-      end: {
-        dateTime: `${event.eventDate}T${endTime}+08:00`,
-      },
-      iCalUID: `${event.googleCalId}@google.com`,
-    },
-  });
+export async function bookEvent(
+  googleCalId: string,
+  creatorId: string,
+  email: string,
+  usersEmail: Object[],
+) {
+  return 1;
 }
 
 type DetailsProps = {
@@ -60,7 +37,7 @@ export async function createCalendarEvent(
   });
 
   const {
-    data: { id, htmlLink },
+    data: { id },
   } = await google.calendar("v3").events.insert({
     calendarId: "primary",
     auth: oAuthClient,
@@ -78,7 +55,7 @@ export async function createCalendarEvent(
       attendees: [{ email }],
     },
   });
-  return { id, htmlLink };
+  return id;
 }
 
 type UpdateDateProps = {
@@ -121,7 +98,7 @@ export async function updateCalendarEvent(
   });
 }
 
-export async function deleteCalendarEvent(userId: string, eventId: string) {
+export async function deleteCalendarEvent(userId: string, googleCalId: string) {
   const accessToken = await getValidGoogleAccessToken(userId);
   if (!accessToken) throw new Error("Missing access token");
 
@@ -132,7 +109,7 @@ export async function deleteCalendarEvent(userId: string, eventId: string) {
 
   const res = google.calendar("v3").events.delete({
     calendarId: "primary",
-    eventId: eventId, //
+    eventId: googleCalId, //
     auth: oAuthClient,
     sendUpdates: "all", // notify users during deletion!
   });

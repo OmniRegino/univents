@@ -327,11 +327,14 @@ export function EventForm({ sched, event }: EventFormProps) {
                     variant="destructive"
                     onClick={() => {
                       startDeleteTransition(async () => {
-                        const data = await deleteEvent(event.id);
+                        const data = await deleteEvent(
+                          event.id,
+                          event.googleCalId,
+                        );
 
                         if (data?.error) {
                           form.setError("root", {
-                            message: "There was an error deleting your event",
+                            message: data.error,
                           });
                         }
                       });

@@ -52,7 +52,7 @@ export default function EventCard({
 
   const start = formatTo12(formatTime(startTime));
   const end = formatTo12(formatTime(endTime));
-  const isEmpty = !users || users.length === 0;
+  const isEmpty = !users;
 
   const CardContent = (
     <div

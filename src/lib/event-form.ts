@@ -33,6 +33,14 @@ export function getStartTimes(sched: SchedPops, selectedDate: string) {
       },
       { step: 15 },
     );
+    if (
+      startTimesArr.length > 0 &&
+      timeSlotArr[0].getTime() ==
+        startTimesArr[startTimesArr.length - 1].getTime()
+    ) {
+      console.log("true");
+      timeSlotArr.shift();
+    }
     startTimesArr.push(...timeSlotArr);
   });
   return startTimesArr;

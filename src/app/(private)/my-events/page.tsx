@@ -16,9 +16,11 @@ export default async function EventsPage() {
   if (!session?.user?.id) {
     redirectToSignin("/my-events");
   }
-  <Suspense>
-    <UserEvents userId={session.user.id} />
-  </Suspense>;
+  return (
+    <Suspense>
+      <UserEvents userId={session.user.id} />
+    </Suspense>
+  );
 }
 
 async function UserEvents({ userId }: { userId: string }) {

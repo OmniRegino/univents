@@ -13,9 +13,11 @@ export default async function SchedulePage() {
   if (!session?.user?.id) {
     redirectToSignin("/schedule");
   }
-  <Suspense>
-    <UserSchedule userId={session.user.id} />;
-  </Suspense>;
+  return (
+    <Suspense>
+      <UserSchedule userId={session.user.id} />;
+    </Suspense>
+  );
 }
 
 async function UserSchedule({ userId }: { userId: string }) {

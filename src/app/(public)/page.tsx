@@ -21,9 +21,11 @@ export default async function HomePage() {
   const session = await auth();
 
   if (!session?.user) redirect("api/auth/signin");
-  <Suspense>
-    <Events userId={session.user.id} />
-  </Suspense>;
+  return (
+    <Suspense>
+      <Events userId={session.user.id} />
+    </Suspense>
+  );
 }
 async function Events({ userId }: { userId: string }) {
   const { rows: data } = await db.execute<RawEvent>(sql`
@@ -61,6 +63,7 @@ async function Events({ userId }: { userId: string }) {
     `);
 
   const events = data.filter((d) => d.creatorId !== userId);
+  console.log("ev", events);
   return (
     <div className="text-center container my-4 mx-auto">
       {events.length > 0 ? (

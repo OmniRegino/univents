@@ -14,9 +14,7 @@ const Navbar = () => {
         <NavLink href="/reservations">Reservations</NavLink>
         <NavLink href="/my-events">My Events</NavLink>
         <NavLink href="/schedule">My Schedule</NavLink>
-        <div className="ml-auto size-10">
-          <Signout></Signout>
-        </div>
+        <Signout></Signout>
       </nav>
     </header>
   );

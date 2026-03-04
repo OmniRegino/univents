@@ -8,7 +8,7 @@ export default function Signout() {
   };
   return (
     <form action={signOutUser}>
-      <Button type="submit"></Button>Sign Out
+      <Button type="submit">Sign Out</Button>
     </form>
   );
 }

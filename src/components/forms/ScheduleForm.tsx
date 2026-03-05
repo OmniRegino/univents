@@ -1,6 +1,6 @@
 "use client";
 
-import { useFieldArray, useForm } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -20,6 +20,7 @@ import { Plus, X } from "lucide-react";
 import { Input } from "../ui/input";
 import { saveSchedule } from "@/server/actions/schedule";
 import toast from "react-hot-toast";
+import { timeToMinutes } from "@/lib/formatters";
 
 type Availability = {
   userId: string;
@@ -30,6 +31,31 @@ type Availability = {
 type ScheduleFormProps = {
   user: { id: string; email: string; available: Availability[] };
 };
+
+type SortTimesProps = Omit<Availability, "availRange"> & {
+  startTime: string;
+  endTime: string;
+};
+
+function sortTimes(schedTimes: SortTimesProps[]) {
+  schedTimes.sort((a, b) => {
+    const aMinutes = timeToMinutes(a.startTime);
+    const bMinutes = timeToMinutes(b.startTime);
+
+    if (aMinutes < bMinutes) return -1;
+    if (aMinutes > bMinutes) return 1;
+    return 0;
+  });
+  return schedTimes;
+}
+
+function getNewInital(schedTimes: SortTimesProps[], dayOfWeek: string) {
+  const t = schedTimes.filter((s) => s.dayOfWeek === dayOfWeek);
+  if (t.length === 0) return { start: "09:00", end: "17:00" };
+
+  const sorted = sortTimes(t);
+  return { start: sorted[sorted.length - 1].endTime, end: "00:00" };
+}
 
 export function ScheduleForm({ user }: ScheduleFormProps) {
   const availabilities = user.available.map((item) => {
@@ -57,6 +83,11 @@ export function ScheduleForm({ user }: ScheduleFormProps) {
     fields: availabilityFields,
   } = useFieldArray({ name: "availabilities", control: form.control });
 
+  const schedTimes = useWatch({
+    control: form.control,
+    name: "availabilities",
+  });
+
   const groupedAvailabilityFields = Object.groupBy(
     availabilityFields.map((field, index) => ({ ...field, index })),
     (availability) => availability.dayOfWeek,
@@ -73,7 +104,7 @@ export function ScheduleForm({ user }: ScheduleFormProps) {
       toast.success("Schedule Saved!!");
     }
   }
-
+  console.log("sT", schedTimes);
   return (
     <Form {...form}>
       <form
@@ -98,11 +129,13 @@ export function ScheduleForm({ user }: ScheduleFormProps) {
                   className="size-6 p-1"
                   variant="outline"
                   onClick={() => {
+                    const { start, end } = getNewInital(schedTimes, dayOfWeek);
+
                     addAvailability({
                       userId: user.id,
                       dayOfWeek,
-                      startTime: "09:00",
-                      endTime: "17:00",
+                      startTime: start,
+                      endTime: end,
                     });
                   }}
                 >

@@ -23,7 +23,7 @@ export default async function BookEventsPage({
 }) {
   const session = await auth();
 
-  if (!session?.user) redirectToSignin("/book");
+  if (!session?.user || !session.user.email) redirectToSignin("/book");
   const event = await db.query.events.findFirst({
     where: ({ id }, { eq }) => eq(id, eventId),
     with: {
@@ -88,6 +88,7 @@ export default async function BookEventsPage({
       {/* ================= FOOTER ================= */}
       <div className="mt-[1.25em] flex items-center justify-between border-t pt-[0.75em] text-[clamp(0.7rem,1.7cqw,0.85rem)]">
         <ReserveButton
+          userEmail={session.user.email}
           eventId={event.id}
           googleCalId={event.googleCalId}
           creatorId={event.creatorId}

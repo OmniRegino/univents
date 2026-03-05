@@ -6,8 +6,8 @@ import { getValidGoogleAccessToken } from "./getGoogleToken";
 export async function bookEvent(
   googleCalId: string,
   creatorId: string,
-  email: string,
   usersEmail: Object[],
+  email?: string,
 ) {
   const accessToken = await getValidGoogleAccessToken(creatorId);
   if (accessToken === null || accessToken === undefined) {
@@ -20,12 +20,15 @@ export async function bookEvent(
     access_token: accessToken,
   });
 
+  //no email provided means cancel - remove google calendar from the user
+
+  const attendees = email ? [...usersEmail, { email: email }] : usersEmail;
   await google.calendar("v3").events.patch({
     calendarId: "primary", // or a shared calendar ID
     eventId: googleCalId,
     auth: oAuthClient,
     requestBody: {
-      attendees: [...usersEmail, { email: email }],
+      attendees: attendees,
     },
     sendUpdates: "all",
   });
